@@ -18,13 +18,42 @@ Sensors (Camera, LiDAR, Radar) -> Perception Module (EKF Sensor Fusion) -> Decis
 </p>
 
 
-
-## How to Run
-pip install numpy matplotlib
-python l4_av_simulation.py
-
 ## Key Concepts
 EKF Sensor Fusion: Combines noisy sensor data using prediction-update cycle  
 FSM States: Startup → Accelerating → Cruise → Follow → Lane Change → Decelerate → Stop → Emergency Stop  
 PID Control: Proportional-Integral-Derivative controller for smooth speed regulation  
 ISO 26262: Safety monitoring with ASIL levels, sensor health checks, emergency fallback  
+
+
+## Development Workflow
+
+### Phase 1: Analysis & Prototyping (MATLAB)
+- PID gains tuned using transfer function analysis and step response evaluation
+- Three gain sets compared (Conservative/Tuned/Aggressive) — Tuned selected
+- Stability verified via Bode plot (Gain Margin > 6dB, Phase Margin > 45°)
+- EKF sensor fusion validated independently with synthetic sensor data
+- RMSE comparison confirmed fusion outperforms any individual sensor
+
+### Phase 2: Implementation & Simulation (Python)
+- Full perception-to-actuation pipeline implemented
+- 4 driving scenarios simulated over 70 seconds
+- 8-state FSM with ISO 26262 safety monitoring
+
+### Phase 3: Architecture Documentation (draw.io)
+- Modular architecture diagram with data flow annotations
+- ISO 26262 safety layer mapped to each module
+
+## MATLAB Results
+| Metric | Camera | LiDAR | Radar | EKF Fusion |
+|--------|--------|-------|-------|------------|
+| RMSE   | 0.80m  | 0.30m | 1.00m | **0.22m**  |
+
+PID Tuning (Selected): Kp=1.2, Ki=0.08, Kd=0.4
+- Rise Time: ~3.5s | Overshoot: <5% | Settling: ~6s
+
+
+
+
+## How to Run
+pip install numpy matplotlib
+python l4_av_simulation.py
